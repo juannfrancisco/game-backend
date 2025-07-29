@@ -1,12 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { TipoMembresia } from './modelo/tipo-membresia';
+import { Juego } from './modelo/juego';
 
 @Injectable()
 export class AppService {
   membresias: TipoMembresia[] = []; // Array para almacenar las membresías
+  juegos: Juego[] = []; // Array para almacenar los juegos
 
   constructor() {
     this.inicializarMembresias();
+    this.inicializarJuegos();
   }
 
   // -------------------------
@@ -45,6 +48,51 @@ export class AppService {
   }
 
   // -------------------------
-  // MEMBRESIAS
+  // JUEGOS
   // -------------------------
+  inicializarJuegos() {
+    this.juegos.push(
+      new Juego(
+        1,
+        'The Legend of Zelda: Tears of the Kingdom',
+        'Aventura',
+        2023,
+        'E10+',
+        ['Nintendo Switch'],
+        'Nintendo',
+        true,
+      ),
+      new Juego(
+        2,
+        'Final Fantasy XVI',
+        'Rol',
+        2023,
+        'M',
+        ['PlayStation 5', 'PC'],
+        'Square Enix',
+        false,
+      ),
+    );
+  }
+
+  getJuegoPorId(id: number): Juego {
+    const juego = this.juegos.find((juego) => juego.id === id);
+    if (!juego) {
+      throw new Error(`Juego con id ${id} no encontrado`);
+    }
+    return juego;
+  }
+
+  getTodosLosJuegos(genero: string): Juego[] {
+    if (genero) {
+      return this.juegos.filter((juego) => juego.genero === genero);
+    }
+    return this.juegos;
+  }
+
+  crearJuego(juego: Juego): Juego {
+    juego.id = this.juegos.length + 1;
+    this.juegos.push(juego);
+    return juego;
+  }
 }

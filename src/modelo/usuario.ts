@@ -11,6 +11,7 @@ generosPreferidos: Lista de los géneros de videojuegos preferidos del usuario
  */
 
 import { Juego } from './juego';
+import { PartidaRegistrada } from './partida-registrada';
 import { TipoMembresia } from './tipo-membresia';
 
 export class Usuario {
@@ -18,17 +19,16 @@ export class Usuario {
   nombreUsuario: string;
   email: string;
   fechaNacimiento: Date;
-  contrasena: string;
   tipoMembresia: TipoMembresia;
   juegos: Juego[]; // Lista de juegos que el usuario posee
   generosPreferidos: string[]; // Lista de géneros preferidos
+  partidasJugadas: PartidaRegistrada[]; // Número de partidas jugadas por el usuario
 
   constructor(
     id: number,
     nombreUsuario: string,
     email: string,
     fechaNacimiento: Date,
-    contrasena: string,
     tipoMembresia: TipoMembresia,
     juegos: Juego[],
     generosPreferidos: string[],
@@ -37,9 +37,9 @@ export class Usuario {
     this.nombreUsuario = nombreUsuario;
     this.email = email;
     this.fechaNacimiento = fechaNacimiento;
-    this.contrasena = contrasena;
     this.tipoMembresia = tipoMembresia;
     this.juegos = juegos;
     this.generosPreferidos = generosPreferidos;
+    this.partidasJugadas = [];
   }
 }

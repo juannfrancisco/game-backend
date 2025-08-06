@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { AppService } from 'src/app.service';
+import { CrearPartidaRegistradaDTO } from 'src/modelo/crear-partida-registrada-dto';
 import { PartidaRegistrada } from 'src/modelo/partida-registrada';
 import { Usuario } from 'src/modelo/usuario';
 
@@ -23,7 +24,7 @@ export class UsuariosController {
   @Post(':id/partidas')
   registrarPartida(
     @Param('id') id: string,
-    @Body() partida: PartidaRegistrada,
+    @Body() partida: CrearPartidaRegistradaDTO,
   ): PartidaRegistrada {
     return this.appService.registrarPartida(Number(id), partida);
   }

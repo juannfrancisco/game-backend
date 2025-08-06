@@ -1,56 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { TipoMembresia } from './modelo/tipo-membresia';
 import { Juego } from './modelo/juego';
 import { Usuario } from './modelo/usuario';
 import { PartidaRegistrada } from './modelo/partida-registrada';
+import { MembresiasService } from './membresias/membresias.service';
+import { CrearPartidaRegistradaDTO } from './modelo/crear-partida-registrada-dto';
 
 @Injectable()
 export class AppService {
-  membresias: TipoMembresia[] = []; // Array para almacenar las membresías
   juegos: Juego[] = []; // Array para almacenar los juegos
   usuarios: Usuario[] = []; // Array para almacenar los usuarios
   partidasRegistradas: PartidaRegistrada[] = []; // Array para almacenar las partidas registradas
 
-  constructor() {
-    this.inicializarMembresias();
+  constructor(private readonly membresiasService: MembresiasService) {
     this.inicializarJuegos();
     this.inicializarUsuarios();
     this.inicializarPartidasRegistradas();
-  }
-
-  // -------------------------
-  // MEMBRESIAS
-  // -------------------------
-  inicializarMembresias() {
-    this.membresias.push(
-      new TipoMembresia(1, 'Básica', 5000, ['10% Descuentos en tienda'], false),
-      new TipoMembresia(
-        2,
-        'Estándar',
-        10000,
-        ['15% Descuentos en tienda', 'Juegos gratis'],
-        true,
-      ),
-      new TipoMembresia(
-        3,
-        'Premium',
-        15000,
-        ['Acceso anticipado', 'Juegos gratis', 'Soporte prioritario'],
-        true,
-      ),
-    );
-  }
-
-  getMembresiaPorId(id: number): TipoMembresia {
-    const membresia = this.membresias.find((membresia) => membresia.id === id);
-    if (!membresia) {
-      throw new Error(`Membresía con id ${id} no encontrada`);
-    }
-    return membresia;
-  }
-
-  getTodasLasMembresias(): TipoMembresia[] {
-    return this.membresias;
   }
 
   // -------------------------
@@ -122,7 +86,26 @@ export class AppService {
         'juan',
         'juan@example.com',
         new Date('1990-01-01'),
-        this.getMembresiaPorId(1),
+        this.membresiasService.getMembresiaPorId(1),
+        [],
+        ['Aventura', 'Rol'],
+      ),
+
+      new Usuario(
+        2,
+        'ejemplo',
+        'ejemplo@example.com',
+        new Date('1990-01-01'),
+        this.membresiasService.getMembresiaPorId(1),
+        [],
+        ['Aventura', 'Rol'],
+      ),
+      new Usuario(
+        3,
+        'ejemplo3',
+        'ejemplo3@example.com',
+        new Date('1990-01-01'),
+        this.membresiasService.getMembresiaPorId(1),
         [],
         ['Aventura', 'Rol'],
       ),
@@ -144,20 +127,51 @@ export class AppService {
     return usuario;
   }
 
-  getUsuarioPorId(id: number): Usuario {
-    const usuario = this.usuarios.find((usuario) => usuario.id === id);
-    if (!usuario) {
-      throw new Error(`Usuario con id ${id} no encontrado`);
+  getUsuarioPorEmail(email: string): Usuario {
+    const user = this.encontrarUsuario((usuario: Usuario) => {
+      return usuario.email == email;
+    });
+    if (user) {
+      return user;
+    } else {
+      throw new Error();
     }
-    return usuario;
+  }
+
+  getUsuarioPorId(id: number): Usuario {
+    //const usuario = this.usuarios.find((usuario) => usuario.id === id);
+    //if (!usuario) {
+    //  throw new Error(`Usuario con id ${id} no encontrado`);
+    //}
+    //return usuario;
+
+    const user = this.encontrarUsuario((usuario: Usuario) => {
+      return usuario.id === id;
+    });
+    if (user) {
+      return user;
+    } else {
+      throw new Error();
+    }
+  }
+
+  encontrarUsuario(funcionEncontrar: (usuario: Usuario) => boolean,): Usuario | undefined {
+    for (let i = 0; i < this.usuarios.length; i++) {
+      const elemento: Usuario = this.usuarios[i];
+      const resultado = funcionEncontrar(elemento);
+      if (resultado) {
+        return elemento;
+      }
+    }
+    return undefined;
   }
 
   registrarPartida(
     idUsuario: number,
-    partida: PartidaRegistrada,
+    partida: CrearPartidaRegistradaDTO,
   ): PartidaRegistrada {
     const usuario = this.getUsuarioPorId(idUsuario);
-    const juego = this.getJuegoPorId(partida.juego.id);
+    const juego = this.getJuegoPorId(partida.juegoId);
 
     // Validar clasificación por edad
     const edadUsuario =
@@ -169,16 +183,22 @@ export class AppService {
     }
 
     // Registrar partida
-    partida.id = this.partidasRegistradas.length + 1;
-    partida.juego = juego;
-    this.partidasRegistradas.push(partida);
+    const idPartida = this.partidasRegistradas.length + 1;
+
+    const partidaRegistrada = new PartidaRegistrada(
+      idPartida,
+      juego,
+      new Date(),
+      partida.duracionMinutos,
+    );
+    this.partidasRegistradas.push(partidaRegistrada);
 
     // Agregar el juego a la lista de juegos del usuario si no lo posee
     if (!usuario.juegos.some((j) => j.id === juego.id)) {
       usuario.juegos.push(juego);
     }
 
-    return partida;
+    return partidaRegistrada;
   }
 
   obtenerEdadMinima(clasificacion: string): number {

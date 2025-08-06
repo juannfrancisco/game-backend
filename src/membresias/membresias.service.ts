@@ -37,15 +37,22 @@ export class MembresiasService {
     return membresia;
   }
 
-  getTodasLasMembresias(): TipoMembresia[] {
-    this.otraFuncion();
+  async getTodasLasMembresias(): Promise<TipoMembresia[]> {
+    const membresiasList = this.getTodasLasMembresiasBD();
+    console.log(membresiasList);
     console.log('Esto se ejecuta fuera del timeout');
-    return this.membresias;
+    return membresiasList;
   }
 
-  otraFuncion(): void {
-    setTimeout(() => {
-      console.log('Esto se ejecuta en timeout');
-    }, 2000);
+  getTodasLasMembresiasBD(): Promise<TipoMembresia[]> {
+    return new Promise<TipoMembresia[]>((resolve, reject) => {
+      setTimeout(() => {
+        console.log('Esto esta dentro del timeout');
+        if (this.membresias.length == 0) {
+          reject(new Error('no tenemos membresias creadas'));
+        }
+        resolve(this.membresias);
+      }, 15000);
+    });
   }
 }

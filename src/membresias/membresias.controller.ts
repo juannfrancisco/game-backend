@@ -18,7 +18,9 @@ export class MembresiasController {
    * Obtener todas las membresías
    */
   @Get()
-  getTodasLasMembresias(): TipoMembresia[] {
-    return this.membresiasService.getTodasLasMembresias();
+  getTodasLasMembresias(): Promise<TipoMembresia[]> {
+    const response = this.membresiasService.getTodasLasMembresias();
+    console.log(response);
+    return response;
   }
 }
